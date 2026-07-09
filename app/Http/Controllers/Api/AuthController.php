@@ -60,20 +60,27 @@ class AuthController extends Controller
             ], 401);
         }
 
+        $user = Auth::user();
+
+        // Membuat token Sanctum
+        $token = $user->createToken('auth_token')->plainTextToken;
+
         return response()->json([
             'message' => 'Login berhasil',
-            'user' => Auth::user(),
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+            'user' => $user,
         ], 200);
     }
 
     // LOGOUT
-    public function logout()
+    public function logout(Request $request)
     {
-        Auth::logout();
+        $request->user()->currentAccessToken()->delete();
 
         return response()->json([
-            'message' => 'Logout berhasil',
-        ], 200);
+            'message' => 'Logout berhasil'
+        ]);
     }
 
     // PROFIL USER
